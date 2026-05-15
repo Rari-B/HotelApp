@@ -1,0 +1,47 @@
+@{ ViewData["Title"] = "Рабочий кабинет"; ViewData["Active"] = "home"; }
+
+<div class="page-header">
+  <h1><i class="bi bi-briefcase me-2"></i>Рабочий кабинет</h1>
+  <p class="mb-0 opacity-75">Управление гостиницей</p>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-3">
+    <div class="card h-100">
+      <div class="card-body text-center p-4">
+        <i class="bi bi-door-open fs-1 mb-3 d-block" style="color:var(--hotel-accent)"></i>
+        <h5>Номера</h5>
+        <a href="/Rooms" class="btn btn-primary w-100 mb-2">Управление</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card h-100">
+      <div class="card-body text-center p-4">
+        <i class="bi bi-calendar-check fs-1 mb-3 d-block" style="color:var(--hotel-accent)"></i>
+        <h5>Бронирования</h5>
+        <a href="/Bookings" class="btn btn-primary w-100 mb-2">Список</a>
+        <a href="/Bookings/Create" class="btn btn-outline-secondary w-100"><i class="bi bi-plus me-1"></i>Добавить</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card h-100">
+      <div class="card-body text-center p-4">
+        <i class="bi bi-stars fs-1 mb-3 d-block" style="color:var(--hotel-accent)"></i>
+        <h5>Услуги</h5>
+        <a href="/Services" class="btn btn-primary w-100 mb-2">Услуги</a>
+        <a href="/Services/Orders" class="btn btn-outline-secondary w-100">Заказы</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card h-100">
+      <div class="card-body text-center p-4">
+        <i class="bi bi-file-earmark-bar-graph fs-1 mb-3 d-block" style="color:var(--hotel-accent)"></i>
+        <h5>Отчёт</h5>
+        <a href="/Report" class="btn btn-primary w-100">Сформировать</a>
+      </div>
+    </div>
+  </div>
+</div>

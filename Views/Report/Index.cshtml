@@ -1,0 +1,51 @@
+@{ ViewData["Title"] = "Отчёты";
+   var bookingStats = ViewBag.BookingStats as Dictionary<string, int> ?? new();
+   var roomStats = ViewBag.RoomStats as Dictionary<string, int> ?? new();
+   decimal revenue = ViewBag.Revenue ?? 0m;
+   var recent = ViewBag.Recent as List<(int, string, int, DateTime, DateTime, decimal, string)> ?? new(); }
+
+<h2 class="mb-4">Отчёты</h2>
+
+<div class="row g-4 mb-5">
+
+  <div class="col-md-3">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title">Загруженность номеров</h5>
+        <p class="card-text text-muted flex-grow-1">Количество бронирований по каждому номеру за выбранный период.</p>
+        <a href="/Report/Occupancy" class="btn btn-primary mt-2">Открыть</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title">Доходы</h5>
+        <p class="card-text text-muted flex-grow-1">Суммарные платежи по типу и месяцу за выбранный период.</p>
+        <a href="/Report/Revenue" class="btn btn-primary mt-2">Открыть</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title">Популярные услуги</h5>
+        <p class="card-text text-muted flex-grow-1">Топ услуг по количеству заказов и суммарной выручке.</p>
+        <a href="/Report/Services" class="btn btn-primary mt-2">Открыть</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title">Активные бронирования</h5>
+        <p class="card-text text-muted flex-grow-1">Текущие бронирования со статусом «Активно».</p>
+        <a href="/Report/ActiveBookings" class="btn btn-primary mt-2">Открыть</a>
+      </div>
+    </div>
+  </div>
+
+</div>

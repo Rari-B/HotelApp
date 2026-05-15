@@ -1,0 +1,39 @@
+@{ ViewData["Title"] = "Редактировать платёж";
+   var types = ViewBag.PaymentTypes as List<(int, string)> ?? new(); }
+
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="mb-4">Редактировать платёж #@ViewBag.PaymentId</h2>
+    <form method="post" action="/Payments/Edit/@ViewBag.PaymentId" novalidate>
+      <div class="mb-3">
+        <label class="form-label">Бронирование</label>
+        <input class="form-control" value="#@ViewBag.BookingId" readonly>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Дата</label>
+        <input class="form-control" value="@ViewBag.Date.ToString("dd.MM.yyyy HH:mm")" readonly>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Тип платежа <span class="text-danger">*</span></label>
+        <select name="id_type_plateg" class="form-select" required>
+          @foreach (var t in types)
+          {
+            <option value="@t.Item1" selected="@(t.Item1 == ViewBag.TypeId ? true : false)">@t.Item2</option>
+          }
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Сумма (₽) <span class="text-danger">*</span></label>
+        <input type="number" name="summa" class="form-control" required min="0" step="0.01" value="@ViewBag.Summa.ToString("F2")">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Заказ услуг (необязательно)</label>
+        <input type="number" name="id_zakaz" class="form-control" min="1" placeholder="ID заказа" value="@ViewBag.OrderId">
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a href="/Payments" class="btn btn-outline-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>

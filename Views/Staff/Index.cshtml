@@ -1,0 +1,91 @@
+@{ ViewData["Title"] = "Сотрудники";
+   var staffList = ViewBag.StaffList as List<(int Id, string Name, string Familia, string? Otchestvo, string Phone, string Position, string Access)> ?? new();
+   bool isAdmin = false;
+   var pravaVal = Context.Session.GetInt32("staff_prava");
+   if (pravaVal.HasValue) { var acc = ViewBag.AccessRights as List<(int, string)> ?? new(); isAdmin = acc.Any(r => r.Item1 == pravaVal.Value && (r.Item2.Contains("Администратор") || r.Item2.Contains("Admin"))); }
+   var positions = ViewBag.Positions as List<(int, string)> ?? new();
+   var rights = ViewBag.AccessRights as List<(int, string)> ?? new(); }
+
+ <div class="d-flex justify-content-between align-items-center mb-3">
+   <h2>Сотрудники</h2>
+   @if (isAdmin) { <a href="/Auth/Register?type=staff" class="btn btn-primary">+ Добавить сотрудника</a> }
+ </div>
+
+<table class="table table-striped table-hover">
+  <thead class="table-dark">
+    <tr>
+      <th>#</th><th>Имя</th><th>Фамилия</th><th>Отчество</th>
+      <th>Телефон</th><th>Должность</th><th>Права доступа</th><th>Действия</th>
+    </tr>
+  </thead>
+  <tbody>
+    @foreach (var s in staffList)
+    {
+      <tr>
+        <td>@s.Id</td>
+        <td>@s.Name</td>
+        <td>@s.Familia</td>
+        <td>@(s.Otchestvo ?? "—")</td>
+        <td>@s.Phone</td>
+        <td>@s.Position</td>
+        <td>@s.Access</td>
+        <td>
+          <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#edit@(s.Id)">Изменить</button>
+          <form method="post" action="/Staff/Delete" class="d-inline"
+                onsubmit="return confirm('Удалить сотрудника @s.Familia @s.Name?')">
+            <input type="hidden" name="id_sotrudnik" value="@s.Id">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+          </form>
+        </td>
+      </tr>
+
+      <!-- Edit modal -->
+      <div class="modal fade" id="edit@(s.Id)" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Редактировать: @s.Familia @s.Name</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/Staff/Update">
+              <input type="hidden" name="id_sotrudnik" value="@s.Id">
+              <div class="modal-body">
+                <div class="mb-3">
+                  <label class="form-label">Телефон</label>
+                  <input type="text" name="number" class="form-control" value="@s.Phone"
+                         maxlength="12" pattern="\+\d{11}" title="Формат: +79001234567">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Должность</label>
+                  <select name="id_dolgnost" class="form-select" required>
+                    @foreach (var p in positions)
+                    {
+                      <option value="@p.Item1" selected="@(p.Item2 == s.Position)">@p.Item2</option>
+                    }
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Права доступа</label>
+                  <select name="id_prava_dostupa" class="form-select" required>
+                    @foreach (var r in rights)
+                    {
+                      <option value="@r.Item1" selected="@(r.Item2 == s.Access)">@r.Item2</option>
+                    }
+                  </select>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    }
+    @if (!staffList.Any())
+    {
+      <tr><td colspan="8" class="text-center text-muted py-3">Нет сотрудников.</td></tr>
+    }
+  </tbody>
+</table>

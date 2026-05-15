@@ -1,0 +1,39 @@
+@{ ViewData["Title"] = "Личный кабинет"; ViewData["Active"] = "home"; }
+
+<div class="page-header">
+  <h1><i class="bi bi-house-heart me-2"></i>Добро пожаловать!</h1>
+  <p class="mb-0 opacity-75">Управляйте своими бронированиями и услугами</p>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body text-center p-4">
+        <i class="bi bi-door-open fs-1 mb-3 d-block" style="color:var(--hotel-accent)"></i>
+        <h5>Номера</h5>
+        <p class="text-muted small">Просмотрите доступные номера и забронируйте подходящий.</p>
+        <a href="/Rooms" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Смотреть номера</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body text-center p-4">
+        <i class="bi bi-stars fs-1 mb-3 d-block" style="color:var(--hotel-accent)"></i>
+        <h5>Услуги</h5>
+        <p class="text-muted small">Закажите дополнительные услуги во время проживания.</p>
+        <a href="/Services" class="btn btn-primary w-100"><i class="bi bi-cart me-1"></i>Заказать услугу</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body text-center p-4">
+        <i class="bi bi-calendar-check fs-1 mb-3 d-block" style="color:var(--hotel-accent)"></i>
+        <h5>Мои бронирования</h5>
+        <p class="text-muted small">История и управление вашими бронированиями.</p>
+        <a href="/Bookings" class="btn btn-primary w-100"><i class="bi bi-list-ul me-1"></i>Мои бронирования</a>
+      </div>
+    </div>
+  </div>
+</div>

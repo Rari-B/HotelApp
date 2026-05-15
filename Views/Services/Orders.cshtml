@@ -1,0 +1,17 @@
+@model List<HotelApp.Models.ServiceOrder>
+@{ ViewData["Title"] = "Заказы услуг"; }
+<h2 class="mb-4">Заказы услуг</h2>
+<table class="table table-striped">
+  <thead><tr><th>#</th><th>Услуга</th><th>Гость</th><th>Номер</th><th>Кол-во</th><th>Сумма</th><th>Дата</th><th>Статус</th></tr></thead>
+  <tbody>
+    @foreach (var o in Model)
+    {
+      <tr>
+        <td>@o.Id</td><td>@o.ServiceName</td><td>@o.GuestName</td><td>@o.RoomId</td>
+        <td>@o.Count</td><td>@o.Summa.ToString("N0") ₽</td><td>@o.Date.ToString("dd.MM.yyyy")</td>
+        <td><span class="badge @(o.Status=="Новый"?"bg-primary":o.Status=="Выполнен"?"bg-success":"bg-secondary")">@o.Status</span></td>
+      </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="8" class="text-center text-muted py-3">Нет заказов.</td></tr> }
+  </tbody>
+</table>

@@ -1,0 +1,94 @@
+@{ ViewData["Title"] = "Новый платёж";
+   var types = ViewBag.PaymentTypes as List<(int, string)> ?? new();
+   var bookings = ViewBag.Bookings as List<(int, string, int, decimal)> ?? new();
+   var allOrders = ViewBag.ServiceOrders as List<(int, int, string, decimal)> ?? new(); }
+
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="mb-4">Новый платёж</h2>
+    <form method="post" action="/Payments/Create" novalidate>
+      <div class="mb-3">
+        <label class="form-label">Бронирование <span class="text-danger">*</span></label>
+        <select name="id_progivanie" class="form-select" required onchange="onBookingChange(this)">
+          <option value="">— выберите —</option>
+          @foreach (var b in bookings)
+          {
+            <option value="@b.Item1" data-price="@b.Item4.ToString("F2")">
+              #@b.Item1 — @b.Item2 (номер @b.Item3)
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="card mb-3 bg-light">
+        <div class="card-body py-2">
+          <div class="row small">
+            <div class="col-6 text-muted">Проживание:</div>
+            <div class="col-6 text-end" id="bookingPrice">0 ₽</div>
+          </div>
+          <div class="row small">
+            <div class="col-6 text-muted">Услуги:</div>
+            <div class="col-6 text-end" id="servicesPrice">0 ₽</div>
+          </div>
+          <hr class="my-1">
+          <div class="row fw-bold">
+            <div class="col-6">Итого к оплате:</div>
+            <div class="col-6 text-end" id="totalPrice">0 ₽</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-3" id="ordersSection" style="display:none">
+        <label class="form-label">Заказы услуг (будут созданы автоматически)</label>
+        <ul class="list-group small" id="ordersList"></ul>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Тип платежа <span class="text-danger">*</span></label>
+        <select name="id_type_plateg" class="form-select" required>
+          <option value="">— выберите —</option>
+          @foreach (var t in types)
+          {
+            <option value="@t.Item1">@t.Item2</option>
+          }
+        </select>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Зарегистрировать</button>
+        <a href="/Payments" class="btn btn-outline-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+var ordersData = [
+  @foreach (var o in allOrders)
+  {
+    <text>{bookingId: @o.Item2, id: @o.Item1, name: '@(o.Item3.Replace("'","\\'"))', summa: @o.Item4.ToString("F2").Replace(',','.')},</text>
+  }
+];
+
+function onBookingChange(sel) {
+  var opt = sel.options[sel.selectedIndex];
+  var bookingId = opt.value;
+  var price = parseFloat(opt.getAttribute('data-price') || 0);
+  document.getElementById('bookingPrice').textContent = price.toFixed(2).replace('.', ',') + ' ₽';
+
+  var orders = ordersData.filter(function(o) { return o.bookingId == bookingId; });
+  var servicesTotal = 0;
+  var html = '';
+  for (var i = 0; i < orders.length; i++) {
+    var o = orders[i];
+    servicesTotal += o.summa;
+    html += '<li class="list-group-item d-flex justify-content-between align-items-center">#' + o.id + ' ' + o.name + ' <span class="fw-semibold">' + o.summa.toFixed(2).replace('.', ',') + ' ₽</span></li>';
+  }
+  document.getElementById('ordersList').innerHTML = html;
+  document.getElementById('ordersSection').style.display = orders.length > 0 ? '' : 'none';
+  document.getElementById('servicesPrice').textContent = servicesTotal.toFixed(2).replace('.', ',') + ' ₽';
+
+  var total = price + servicesTotal;
+  document.getElementById('totalPrice').textContent = total.toFixed(2).replace('.', ',') + ' ₽';
+}
+</script>

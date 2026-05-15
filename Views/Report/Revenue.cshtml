@@ -1,0 +1,50 @@
+@{ ViewData["Title"] = "Выручка";
+   decimal bookingsTotal = ViewBag.BookingsTotal ?? 0m;
+   decimal servicesTotal = ViewBag.ServicesTotal ?? 0m;
+   decimal total = ViewBag.Total ?? 0m;
+   string dateFrom = ViewBag.DateFrom; string dateTo = ViewBag.DateTo; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Выручка по периоду</h2>
+  <a href="/Report/RevenueExport?date_from=@dateFrom&date_to=@dateTo" class="btn btn-outline-secondary">⬇ CSV</a>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-3">
+    <label class="form-label">С</label>
+    <input type="date" name="date_from" class="form-control" value="@dateFrom">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">По</label>
+    <input type="date" name="date_to" class="form-control" value="@dateTo">
+  </div>
+  <div class="col-md-2 d-flex align-items-end">
+    <button type="submit" class="btn btn-primary w-100">Применить</button>
+  </div>
+  <div class="col-md-2 d-flex align-items-end">
+    <a href="/Report/Revenue" class="btn btn-outline-secondary w-100">Сбросить</a>
+  </div>
+</form>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-center p-3">
+      <div class="text-muted mb-1">Бронирования (завершённые)</div>
+      <div class="fs-4 fw-bold">@bookingsTotal.ToString("N2") ₽</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center p-3">
+      <div class="text-muted mb-1">Заказы услуг</div>
+      <div class="fs-4 fw-bold">@servicesTotal.ToString("N2") ₽</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center p-3 border-primary">
+      <div class="text-muted mb-1">Итого</div>
+      <div class="fs-3 fw-bold text-primary">@total.ToString("N2") ₽</div>
+    </div>
+  </div>
+</div>
+
+<a href="/Report" class="btn btn-outline-secondary">← Назад</a>

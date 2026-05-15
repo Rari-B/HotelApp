@@ -1,0 +1,111 @@
+@model HotelApp.Models.Guest
+@{ ViewData["Title"] = "Профиль";
+   var bookings = ViewBag.Bookings as List<HotelApp.Models.Booking> ?? new();
+   var orders = ViewBag.Orders as List<HotelApp.Models.ServiceOrder> ?? new(); }
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body text-center">
+        @if (!string.IsNullOrEmpty(Model?.Avatar))
+        { <img src="/avatars/@Model.Avatar" class="rounded-circle mb-3" width="120" height="120" style="object-fit:cover;"> }
+        else
+        { <div class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center mb-3" style="width:120px;height:120px;">
+            <span class="text-white fs-1">@Model?.Name[0]</span></div> }
+        <h5>@Model?.Familia @Model?.Name</h5>
+        <p class="text-muted small">@Model?.Email</p>
+        <form method="post" action="/Profile/UploadAvatar" enctype="multipart/form-data">
+          <div class="input-group input-group-sm mt-2">
+            <input type="file" name="avatar" class="form-control" accept="image/*" required>
+            <button type="submit" class="btn btn-outline-primary">Загрузить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-header">Личные данные</div>
+      <div class="card-body">
+        <form method="post" action="/Profile/Update" novalidate id="profileForm">
+          <div class="mb-2"><label class="form-label small">Имя</label>
+            <input type="text" name="name_guest" class="form-control form-control-sm" value="@Model?.Name" required
+                   maxlength="50" pattern="[А-ЯЁA-Z][А-Яа-яЁёA-Za-z\-]*"
+                   title="Только буквы, первая буква заглавная">
+            <div class="invalid-feedback">Только буквы, первая буква заглавная.</div></div>
+          <div class="mb-2"><label class="form-label small">Фамилия</label>
+            <input type="text" name="familia" class="form-control form-control-sm" value="@Model?.Familia" required
+                   maxlength="50" pattern="[А-ЯЁA-Z][А-Яа-яЁёA-Za-z\-]*"
+                   title="Только буквы, первая буква заглавная">
+            <div class="invalid-feedback">Только буквы, первая буква заглавная.</div></div>
+          <div class="mb-2"><label class="form-label small">Отчество</label>
+            <input type="text" name="otchestvo" class="form-control form-control-sm" value="@Model?.Otchestvo"
+                   maxlength="50" pattern="[А-ЯЁA-Z][А-Яа-яЁёA-Za-z\-]*"
+                   title="Только буквы, первая буква заглавная">
+            <div class="invalid-feedback">Только буквы, первая буква заглавная.</div></div>
+          <div class="mb-2"><label class="form-label small">Телефон</label>
+            <input type="text" name="phone" class="form-control form-control-sm" value="@Model?.Phone" required
+                   maxlength="12" pattern="\+\d{11}" placeholder="+79001234567"
+                   title="Формат: +79001234567">
+            <div class="invalid-feedback">Формат: +79001234567 (+ и 11 цифр).</div></div>
+          <div class="mb-3"><label class="form-label small">Email</label>
+            <input type="email" name="email" class="form-control form-control-sm" value="@Model?.Email" required
+                   maxlength="100">
+            <div class="invalid-feedback">Введите корректный email.</div></div>
+          <div class="mb-2 text-muted small"><strong>Паспорт:</strong> @Model?.PassportSeries @Model?.PassportNumber</div>
+          <button type="submit" class="btn btn-primary btn-sm w-100">Сохранить</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header">История бронирований</div>
+      <div class="card-body p-0">
+        <table class="table table-sm table-striped mb-0">
+          <thead><tr><th>#</th><th>Категория</th><th>Номер</th><th>Заезд</th><th>Выезд</th><th>Сумма</th><th>Статус</th></tr></thead>
+          <tbody>
+            @foreach (var b in bookings)
+            { <tr><td>@b.Id</td><td>@b.Category</td><td>@b.RoomId</td>
+                <td>@b.DateIn.ToString("dd.MM.yyyy")</td><td>@b.DateOut.ToString("dd.MM.yyyy")</td>
+                <td>@b.Price.ToString("N0") ₽</td>
+                <td><span class="badge @(b.Status=="Активно"?"bg-success":b.Status=="Завершено"?"bg-secondary":"bg-danger")">@b.Status</span></td>
+              </tr> }
+            @if (!bookings.Any()) { <tr><td colspan="7" class="text-center text-muted py-3">Нет бронирований.</td></tr> }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-header">История заказов услуг</div>
+      <div class="card-body p-0">
+        <table class="table table-sm table-striped mb-0">
+          <thead><tr><th>#</th><th>Услуга</th><th>Кол-во</th><th>Сумма</th><th>Дата</th><th>Статус</th></tr></thead>
+          <tbody>
+            @foreach (var o in orders)
+            { <tr><td>@o.Id</td><td>@o.ServiceName</td><td>@o.Count</td>
+                <td>@o.Summa.ToString("N0") ₽</td><td>@o.Date.ToString("dd.MM.yyyy")</td>
+                <td><span class="badge @(o.Status=="Новый"?"bg-primary":o.Status=="Выполнен"?"bg-success":"bg-secondary")">@o.Status</span></td>
+              </tr> }
+            @if (!orders.Any()) { <tr><td colspan="6" class="text-center text-muted py-3">Нет заказов.</td></tr> }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var form = document.getElementById('profileForm');
+  if (form) {
+    form.addEventListener('submit', function (event) {
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      form.classList.add('was-validated');
+    }, false);
+  }
+})();
+</script>

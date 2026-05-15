@@ -1,0 +1,49 @@
+@{ ViewData["Title"] = "Создать бронирование";
+   var guests = ViewBag.Guests as List<(int, string, string)> ?? new();
+   var rooms = ViewBag.Rooms as List<(int, string, decimal)> ?? new(); }
+
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>Создать бронирование</h2>
+      <a href="/Bookings" class="btn btn-outline-secondary">← Назад</a>
+    </div>
+    <div class="card shadow-sm"><div class="card-body">
+      <form method="post" action="/Bookings/Create">
+        <div class="mb-3"><label class="form-label fw-semibold">Гость</label>
+          <select name="id_guests" class="form-select" required>
+            <option value="">— выберите гостя —</option>
+            @foreach (var g in guests) { <option value="@g.Item1">@g.Item3 @g.Item2</option> }
+          </select></div>
+        <div class="mb-3"><label class="form-label fw-semibold">Номер (свободные)</label>
+          <select name="id_nomer" class="form-select" required id="roomSel" onchange="calc()">
+            <option value="" data-price="0">— выберите номер —</option>
+            @foreach (var r in rooms) { <option value="@r.Item1" data-price="@r.Item3">#@r.Item1 — @r.Item2 — @r.Item3.ToString("N0") ₽/сутки</option> }
+          </select></div>
+        <div class="row">
+          <div class="col-md-6 mb-3"><label class="form-label fw-semibold">Дата заезда</label>
+            <input type="date" name="date_zaezd" id="dIn" class="form-control" required onchange="calc()"></div>
+          <div class="col-md-6 mb-3"><label class="form-label fw-semibold">Дата выезда</label>
+            <input type="date" name="date_viesd" id="dOut" class="form-control" required onchange="calc()"></div>
+        </div>
+        <div class="alert alert-info py-2" id="priceInfo">Выберите номер и даты.</div>
+        <input type="hidden" name="price" id="priceField">
+        <button type="submit" class="btn btn-primary px-4">Создать бронирование</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+<script>
+function calc() {
+  const sel = document.getElementById('roomSel');
+  const dIn = document.getElementById('dIn').value;
+  const dOut = document.getElementById('dOut').value;
+  const price = parseFloat(sel.options[sel.selectedIndex].dataset.price) || 0;
+  if (!price || !dIn || !dOut) { document.getElementById('priceInfo').textContent = 'Выберите номер и даты.'; return; }
+  const nights = Math.round((new Date(dOut) - new Date(dIn)) / 86400000);
+  if (nights <= 0) { document.getElementById('priceInfo').textContent = 'Дата выезда должна быть позже заезда.'; return; }
+  const total = price * nights;
+  document.getElementById('priceField').value = total;
+  document.getElementById('priceInfo').textContent = `${nights} ночей × ${price.toLocaleString('ru')} ₽ = ${total.toLocaleString('ru')} ₽`;
+}
+</script>

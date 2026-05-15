@@ -1,0 +1,96 @@
+@model List<HotelApp.Models.Service>
+@{ ViewData["Title"] = "Услуги"; bool isGuest = ViewBag.IsGuest;
+   var bookings = ViewBag.ActiveBookings as List<(int, int, string)> ?? new();
+   string search = ViewBag.Search ?? "";
+   string priceMin = ViewBag.PriceMin ?? "";
+   string priceMax = ViewBag.PriceMax ?? ""; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Услуги</h2>
+</div>
+
+@* Форма фильтрации *@
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-4">
+    <input type="text" name="search" class="form-control" placeholder="Поиск по названию или описанию"
+           value="@search">
+  </div>
+  <div class="col-md-2">
+    <input type="number" name="priceMin" class="form-control" placeholder="Цена от, ₽"
+           value="@priceMin" min="0" step="1">
+  </div>
+  <div class="col-md-2">
+    <input type="number" name="priceMax" class="form-control" placeholder="Цена до, ₽"
+           value="@priceMax" min="0" step="1">
+  </div>
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-outline-primary w-100">Найти</button>
+  </div>
+  <div class="col-md-2">
+    <a href="/Services" class="btn btn-outline-secondary w-100">Сбросить</a>
+  </div>
+</form>
+
+@if (!Model.Any())
+{
+  <div class="alert alert-info">Услуги не найдены.</div>
+}
+else if (isGuest)
+{
+  @if (!bookings.Any())
+  { <div class="alert alert-info">Нет активных бронирований. Сначала забронируйте номер.</div> }
+  <div class="row row-cols-1 row-cols-md-3 g-4">
+    @foreach (var s in Model)
+    {
+      <div class="col">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">@s.Name</h5>
+            <p class="card-text text-muted">@s.Description</p>
+            <p class="card-text fs-5 fw-bold text-success">@s.Price.ToString("N0") ₽</p>
+          </div>
+          @if (bookings.Any())
+          {
+            <div class="card-footer">
+              <button class="btn btn-outline-primary w-100" data-bs-toggle="modal" data-bs-target="#om@(s.Id)">Заказать</button>
+            </div>
+          }
+        </div>
+      </div>
+      @if (bookings.Any())
+      {
+        <div class="modal fade" id="om@(s.Id)" tabindex="-1">
+          <div class="modal-dialog"><div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Заказать: @s.Name</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <form method="post" action="/Services/OrderGuest">
+              <input type="hidden" name="id_ysluga" value="@s.Id">
+              <div class="modal-body">
+                <p class="text-muted">Цена: <strong>@s.Price.ToString("N0") ₽ за единицу</strong></p>
+                <div class="mb-3"><label class="form-label">Бронирование</label>
+                  <select name="id_progivanie" class="form-select" required>
+                    @foreach (var b in bookings) { <option value="@b.Item1">#@b.Item1 — Номер @b.Item2 (@b.Item3)</option> }
+                  </select></div>
+                <div class="mb-3"><label class="form-label">Количество</label>
+                  <input type="number" name="count_ysluga" class="form-control" value="1" min="1" required></div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="submit" class="btn btn-primary">Заказать</button>
+              </div>
+            </form>
+          </div></div>
+        </div>
+      }
+    }
+  </div>
+}
+else
+{
+  <table class="table table-striped">
+    <thead><tr><th>#</th><th>Название</th><th>Цена</th><th>Описание</th></tr></thead>
+    <tbody>
+      @foreach (var s in Model) { <tr><td>@s.Id</td><td>@s.Name</td><td>@s.Price.ToString("N0") ₽</td><td>@s.Description</td></tr> }
+    </tbody>
+  </table>
+}

@@ -1,0 +1,78 @@
+@model List<HotelApp.Models.Room>
+@{ ViewData["Title"] = "Номера"; bool isStaff = ViewBag.IsStaff; string today = ViewBag.Today;
+   var cats = ViewBag.Categories as List<(int, string)> ?? new(); }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Номера</h2>
+</div>
+
+@if (!isStaff)
+{
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-md-3">
+      <select name="category" class="form-select">
+        <option value="">Все категории</option>
+        @foreach (var c in cats) { <option value="@c.Item1">@c.Item2</option> }
+      </select>
+    </div>
+    <div class="col-md-2"><input type="number" name="priceMin" class="form-control" placeholder="Цена от ₽"></div>
+    <div class="col-md-2"><input type="number" name="priceMax" class="form-control" placeholder="Цена до ₽"></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-outline-primary w-100">Фильтр</button></div>
+    <div class="col-md-2"><a href="/Rooms" class="btn btn-outline-secondary w-100">Сбросить</a></div>
+  </form>
+
+  <div class="row row-cols-1 row-cols-md-3 g-4">
+    @foreach (var r in Model)
+    {
+      <div class="col">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Номер #@r.Id — @r.Category</h5>
+            <p class="card-text text-muted">@(r.Description ?? "Стандартный номер")</p>
+            <p class="card-text fs-5 fw-bold text-success">@r.Price.ToString("N0") ₽ / сутки</p>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#bookModal@(r.Id)">Забронировать</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal fade" id="bookModal@(r.Id)" tabindex="-1">
+        <div class="modal-dialog"><div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Бронирование #@r.Id — @r.Category</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form method="post" action="/Rooms/BookRoom">
+            <input type="hidden" name="id_nomer" value="@r.Id">
+            <div class="modal-body">
+              <p class="text-muted">Цена: <strong>@r.Price.ToString("N0") ₽/сутки</strong></p>
+              <div class="mb-3"><label class="form-label">Дата заезда</label>
+                <input type="date" name="date_zaezd" class="form-control" required min="@today"></div>
+              <div class="mb-3"><label class="form-label">Дата выезда</label>
+                <input type="date" name="date_viesd" class="form-control" required min="@today"></div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+              <button type="submit" class="btn btn-primary">Забронировать</button>
+            </div>
+          </form>
+        </div></div>
+      </div>
+    }
+  </div>
+}
+else
+{
+  <table class="table table-striped">
+    <thead><tr><th>#</th><th>Категория</th><th>Описание</th><th>Цена/сутки</th><th>Статус</th></tr></thead>
+    <tbody>
+      @foreach (var r in Model)
+      {
+        <tr>
+          <td>@r.Id</td><td>@r.Category</td><td>@r.Description</td>
+          <td>@r.Price.ToString("N0") ₽</td><td>@r.Status</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

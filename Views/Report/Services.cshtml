@@ -1,0 +1,26 @@
+@{ ViewData["Title"] = "Популярные услуги";
+   var data = ViewBag.Data as List<(string Name, long Count, decimal Revenue)> ?? new(); }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Популярные услуги</h2>
+  <a href="/Report/ServicesExport" class="btn btn-outline-secondary">⬇ CSV</a>
+</div>
+
+<table class="table table-striped table-hover">
+  <thead class="table-dark">
+    <tr><th>Услуга</th><th>Количество заказов</th><th>Выручка</th></tr>
+  </thead>
+  <tbody>
+    @foreach (var r in data)
+    {
+      <tr>
+        <td>@r.Name</td>
+        <td>@r.Count</td>
+        <td>@r.Revenue.ToString("N2") ₽</td>
+      </tr>
+    }
+    @if (!data.Any()) { <tr><td colspan="3" class="text-center text-muted py-3">Нет данных.</td></tr> }
+  </tbody>
+</table>
+
+<a href="/Report" class="btn btn-outline-secondary mt-2">← Назад</a>

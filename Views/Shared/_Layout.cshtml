@@ -1,0 +1,104 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@ViewData["Title"] — Управление гостиницей</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+@{
+  bool loggedIn = Context.Session.GetInt32("guest_id") != null || Context.Session.GetInt32("staff_id") != null;
+  bool isStaffLayout = Context.Session.GetInt32("staff_id") != null;
+  string active = ViewData["Active"]?.ToString() ?? "";
+}
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+  <div class="container">
+    <a class="navbar-brand" href="/">Гостиница</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto">
+        @if (loggedIn)
+        {
+          @if (!isStaffLayout)
+          {
+            <li class="nav-item">
+              <a class="nav-link @(active=="rooms"?"active":"")" href="/Rooms">Номера</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link @(active=="services"?"active":"")" href="/Services">Услуги</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link @(active=="bookings"?"active":"")" href="/Bookings">Мои бронирования</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link @(active=="payments"?"active":"")" href="/Payments">Мои платежи</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link @(active=="profile"?"active":"")" href="/Profile">Профиль</a>
+            </li>
+          }
+          else
+          {
+            <li class="nav-item">
+              <a class="nav-link @(active=="rooms"?"active":"")" href="/Rooms">Номера</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link @(active=="bookings"?"active":"")" href="/Bookings">Бронирования</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link @(active=="services"?"active":"")" href="/Services">Услуги</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/Services/Orders">Заказы услуг</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link @(active=="payments"?"active":"")" href="/Payments">Платежи</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link @(active=="report"?"active":"")" href="/Report">Отчёты</a>
+            </li>
+
+          }
+        }
+      </ul>
+
+      <ul class="navbar-nav ms-auto">
+        @if (loggedIn)
+        {
+          <li class="nav-item">
+            <span class="navbar-text me-3 text-light">@(isStaffLayout ? "Сотрудник" : "Гость")</span>
+          </li>
+          <li class="nav-item">
+            <a href="/Auth/Logout" class="btn btn-outline-light btn-sm">Выйти</a>
+          </li>
+        }
+        else
+        {
+          <li class="nav-item">
+            <a class="nav-link" href="/Auth/Login">Вход</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/Auth/Register">Регистрация</a>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  @if (TempData["Success"] != null)
+  { <div class="alert alert-success alert-dismissible fade show mb-3">@TempData["Success"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+  @if (TempData["Error"] != null)
+  { <div class="alert alert-danger alert-dismissible fade show mb-3">@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+  @RenderBody()
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

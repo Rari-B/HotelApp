@@ -1,0 +1,91 @@
+@model string
+@{ ViewData["Title"] = "Вход"; Layout = "_Layout"; string type = Model ?? "guest"; }
+
+<div class="row justify-content-center mt-4">
+  <div class="col-md-5">
+
+    @if (ViewBag.Error != null)
+    {
+      <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+        <strong>@ViewBag.Error</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    }
+    @if (TempData["Success"] != null)
+    {
+      <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    }
+
+    <div class="card">
+      <div class="card-header text-center py-3">
+        <h4 class="mb-0">Вход в систему</h4>
+      </div>
+      <div class="card-body p-4">
+        <div class="btn-group w-100 mb-4">
+          <a href="/Auth/Login?type=guest" class="btn @(type != "staff" ? "btn-primary" : "btn-outline-secondary")">
+            <i class="bi bi-person me-1"></i>Клиент
+          </a>
+          <a href="/Auth/Login?type=staff" class="btn @(type == "staff" ? "btn-primary" : "btn-outline-secondary")">
+            <i class="bi bi-person-badge me-1"></i>Сотрудник
+          </a>
+        </div>
+
+        @if (type == "staff")
+        {
+          <form method="post" action="/Auth/LoginStaff" novalidate>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Номер телефона</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                <input type="text" name="number" class="form-control" placeholder="+79001234567" required
+                       pattern="\+\d{11}" title="Формат: +XXXXXXXXXXX">
+                <div class="invalid-feedback">Введите номер телефона.</div>
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Пароль</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input type="password" name="parol" class="form-control" required minlength="4">
+                <div class="invalid-feedback">Введите пароль.</div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Войти
+            </button>
+          </form>
+        }
+        else
+        {
+          <form method="post" action="/Auth/LoginGuest" novalidate>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Email</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" name="email" class="form-control" placeholder="example@mail.ru" required>
+                <div class="invalid-feedback">Введите корректный email.</div>
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Пароль</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input type="password" name="password" class="form-control" required minlength="4">
+                <div class="invalid-feedback">Введите пароль (минимум 4 символа).</div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Войти
+            </button>
+          </form>
+        }
+
+        <hr class="my-3">
+        <p class="text-center mb-0 small">Нет аккаунта? <a href="/Auth/Register">Зарегистрироваться</a></p>
+      </div>
+    </div>
+  </div>
+</div>

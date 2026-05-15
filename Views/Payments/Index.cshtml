@@ -1,0 +1,40 @@
+@{ ViewData["Title"] = "Платежи";
+   bool isStaff = ViewBag.IsStaff;
+   var payments = ViewBag.Payments as List<(int Id, string GuestName, int BookingId, string Type, decimal Summa, DateTime Date, int? OrderId)> ?? new(); }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Платежи</h2>
+  @if (isStaff) { <a href="/Payments/Create" class="btn btn-primary">+ Добавить платёж</a> }
+</div>
+
+<table class="table table-striped table-hover">
+  <thead class="table-dark">
+    <tr>
+      <th>#</th>
+      @if (isStaff) { <th>Гость</th> }
+      <th>Бронирование</th>
+      <th>Тип платежа</th>
+      <th>Сумма</th>
+      <th>Дата</th>
+      @if (isStaff) { <th>Заказ услуг</th> <th></th> }
+    </tr>
+  </thead>
+  <tbody>
+    @foreach (var p in payments)
+    {
+      <tr>
+        <td>@p.Id</td>
+        @if (isStaff) { <td>@p.GuestName</td> }
+        <td>#@p.BookingId</td>
+        <td>@p.Type</td>
+        <td class="fw-semibold">@p.Summa.ToString("N2") ₽</td>
+        <td>@p.Date.ToString("dd.MM.yyyy HH:mm")</td>
+        @if (isStaff) { <td>@(p.OrderId.HasValue ? $"#{p.OrderId}" : "—")</td> <td><a href="/Payments/Edit/@p.Id" class="btn btn-sm btn-outline-primary">✎</a></td> }
+      </tr>
+    }
+    @if (!payments.Any())
+    {
+      <tr><td colspan="7" class="text-center text-muted py-3">Платежей нет.</td></tr>
+    }
+  </tbody>
+</table>
